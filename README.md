@@ -1,61 +1,62 @@
-# Bengaluru House Price Prediction
+# 🏠 Bengaluru House Price Prediction
 
-This project predicts house prices in Bengaluru using machine learning. It provides price estimates based on property features such as location, square footage, number of bedrooms (BHK), and bathrooms. The project includes a Python backend, a trained model, and a web interface for user interaction.
+Learning project: built by following the codebasics "Bangalore Home Prices" tutorial to learn the full workflow (data cleaning, modelling, Flask API and a web page).
 
-## Project Overview
+A machine learning web app that estimates house prices in Bengaluru from total area, number of bedrooms (BHK), bathrooms and location. A Flask API serves a trained Linear Regression model, and a simple HTML/CSS/JavaScript page shows the estimate in lakh rupees.
 
-The project workflow includes:
+![App screenshot](website_images/homepage.png)
 
-1. **Data Collection** – Using raw Bengaluru housing data.  
-2. **Data Cleaning & Preprocessing** – Removing noise and handling missing values.  
-3. **Model Training** – Using machine learning algorithms to train a predictive model.  
-4. **Prediction & Web Interface** – Users can input property details and receive price predictions.  
+## 📊 Dataset
+-  Source: Bengaluru house price data (public dataset)
+- Raw data: `data/raw_data.csv` (13,320 listings)
+- Cleaned data: `data/cleaned_data.csv`
+- Model inputs: total area (sq ft), bathrooms, BHK, location (241 locations)
+- Target: price in lakh rupees
 
-## Dataset
+## 🔄 Workflow
+1. **Clean the data** in `Bangalore_House_Data.ipynb`: drop unused columns (`area_type`, `society`, `balcony`, `availability`) and rows with missing values.
+2. **Prepare features:** turn `size` ("2 BHK", "4 Bedroom") into a number, and turn area ranges like "2100 - 2850" into their average.
+3. **Group rare locations:** locations with 10 or fewer listings are grouped as "other".
+4. **Remove outliers:** very small rooms (under 300 sq ft per BHK), unusual price per sq ft within each location, unusual BHK pricing, and houses with 2 or more extra bathrooms than bedrooms. 7,251 listings remain.
+5. **Train:** one-hot encode location, split 80/20, and fit Linear Regression.
+6. **Serve:** the model is saved in `server/artifacts/` and used by the Flask API.
 
-- **Source:** Kaggle (Bengaluru House Price Dataset)  
-- **Raw Data:** `data/raw_data.csv`  
-- **Cleaned Data:** `data/cleaned_data.csv`  
+## 📈 Results
+- R² on the 20% test set: **0.85**
+- 5-fold shuffled cross-validation R²: **0.82** on average (range 0.77 to 0.85)
+- Model comparison with GridSearchCV: Linear Regression 0.82, Decision Tree 0.72, Lasso 0.69, so Linear Regression was chosen.
 
-**Key Features:**
-- `location` – Location of the house  
-- `size` – Size in square feet  
-- `total_sqft` – Total area in square feet  
-- `bath` – Number of bathrooms  
-- `balcony` – Number of balconies  
-- `price` – House price (target variable)  
+## 🛠 Tech Used
+Python, Pandas, NumPy, Matplotlib, scikit-learn, Flask, HTML, CSS, JavaScript
 
-## Technologies & Algorithms
+## 🔌 API
+- `GET /get_location_names` returns the list of locations.
+- `POST /predict_home_price` takes `total_sqft`, `location`, `bhk` and `bath` as JSON and returns `estimated_price` in lakh.
 
-- **Programming Language:** Python  
-- **Libraries:** Pandas, NumPy, Scikit-learn  
-- **Web Framework:** Flask  
-- **Frontend:** HTML, CSS, JavaScript  
-- **Machine Learning Algorithm:** Linear Regression  
+## 📁 Project Structure
+- `Client/`: web page (`app.html`, `app.css`, `app.js`)
+- `server/`: Flask server (`server.py`), helper code (`util.py`) and saved model (`artifacts/model.pkl`, `artifacts/columns.json`)
+- `data/`: raw and cleaned datasets
+- `website_images/`: screenshot
+- `Bangalore_House_Data.ipynb`: data cleaning and model training
 
-## Key Files and Folders
+## 🚀 Run it locally
+Developed with Python 3.13, NumPy 2.2.4 and scikit-learn 1.6.1.
 
-- `client/` – Frontend files (HTML, CSS, JS)  
-- `data/` – Raw and cleaned datasets  
-- `server/` – Backend scripts for model training and API  
-- `artifacts/` – Saved models  
-- `website_images/` – Images for the website  
-- `Bangalore_House_Data.ipynb` – Notebook for data cleaning and exploration  
-- `requirements.txt` – Python dependencies  
+1. Install the packages: `pip install flask numpy==2.2.4 scikit-learn==1.6.1`
+   (`requirements.txt` is an export of my whole Anaconda environment, so don't use it.)
+2. Open `server/util.py`. In `load_saved_artifacts()`, set `columns_path` and `model_path` to the full paths of `server/artifacts/columns.json` and `server/artifacts/model.pkl` on your computer.
+3. Start the server: `python server/server.py`
+4. Open `Client/app.html` in your browser, choose a location and click **Estimate Price**.
 
- 
-## How It Works
+To re-run the notebook, the first cell reads `Bengaluru_House_Data.csv`. Use `data/raw_data.csv` (or rename it) and keep it next to the notebook.
 
-1. Clean and preprocess the raw dataset using `Bangalore_House_Data.ipynb`.  
-2. Train the machine learning model using the cleaned dataset (`server.py` and `util.py`).  
-3. Serve predictions via the Flask backend.  
-4. Users interact with the model through the frontend (`client/app.html`) to get house price estimates.  
+## ⚠️ Limits
+- Linear Regression is a simple baseline, and the data covers only Bengaluru listings.
+- Outliers were removed using price per sq ft before the train/test split, so the scores are somewhat optimistic.
+- The prices are estimates, not valuations.
 
-## Purpose
-
-- Provide accurate house price predictions for buyers, sellers, and real estate professionals.  
-- Show how property features like location and size influence house pricing.  
-
-## Author
-
-**Surabhi H R**  
+## 👤 Author
+Surabhi H R 
+· [LinkedIn](https://www.linkedin.com/in/surabhihr/) 
+· License: MIT
